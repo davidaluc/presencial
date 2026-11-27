@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Romeo y Julieta forzados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a teaching lab bench, calm and exact (companion to the first simulator)
+   IDEA the same two-character play, now with the outside world pushing on the stage
+   PICTURE the live phase portrait with the displaced equilibrium x* and a breathing field
+   COLOUR white ground, deep wine title band, crimson Romeo, blue Julieta, amber for the outside influence
+   TYPE Cormorant Garamond for titles + Inter for everything working
+   LAYOUT laptop: plane left, controls right; then time series full width; then trace-determinant and frequency response; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141017);--ink:light-dark(#1a1419,#f2edf2);--mute:light-dark(#6b6270,#aaa0ae);--rule:light-dark(#e7e1e7,#2f2836);--panel:light-dark(#faf6f8,#1c1720);--wine:light-dark(#4a0f27,#2a0a18);--rom:light-dark(#c0143c,#ff5f7e);--jul:light-dark(#1f5fd1,#82a9ff);--ext:light-dark(#b86b00,#f0a640);--t1:light-dark(#b86b00,#f0a640);--t2:light-dark(#11806a,#4fd1b0);--t3:light-dark(#6a3fc4,#b49bff);--t4:light-dark(#6b7a12,#b9c94a);--t5:light-dark(#8a5a2b,#d9a877)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--wine);color:#fff}
+header .band{padding-block:clamp(18px,2.5vw,30px)}
+h1{font:700 clamp(32px,4.4vw,50px)/1.05 "Cormorant Garamond",Georgia,serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+header p{margin:8px 0 0;max-width:72ch;color:#f3dbe4}
+h2{font:700 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+.main{display:grid;gap:24px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+.fig{position:relative}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#phw{aspect-ratio:1/1;border:1px solid var(--rule);border-radius:10px;cursor:crosshair;max-height:82vh}
+.cap{font-size:14px;color:var(--mute);margin:8px 0 0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:6px}
+.leg em{font-style:normal;color:var(--ext);font-weight:700;margin-right:4px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.panel.ext{border-color:color-mix(in srgb,var(--ext) 55%,var(--rule))}
+.stack{display:grid;gap:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--jul);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri{background:var(--rom);border-color:var(--rom);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg span{font-size:14px;color:var(--mute);margin-right:4px}
+.sl{display:grid;grid-template-columns:2.2em minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:4px 0}
+.sl label{font-weight:600;white-space:nowrap}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl small{grid-column:1/-1;color:var(--mute);font-size:13px;margin-top:-6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--rom);background:transparent}
+.jr input[type=range]{accent-color:var(--jul)}
+.ex input[type=range]{accent-color:var(--ext)}
+.eq{font:500 17px/1.6 "Cambria Math","Times New Roman",serif;margin:0 0 6px;overflow-wrap:anywhere}
+.eq .r{color:var(--rom)}.eq .j{color:var(--jul)}.eq .x{color:var(--ext)}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px 14px;margin:10px 0}
+.ro div{border-top:1px solid var(--rule);padding-top:4px}
+.ro span{display:block;font-size:13px;color:var(--mute)}
+.ro b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+#type{font:700 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:4px 0}
+#interp{margin:0}
+#eqp{margin:8px 0 0;font-weight:600}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.who div{border-left:3px solid var(--rom);padding-left:10px}
+.who div+div{border-color:var(--jul)}
+.who span{font-size:13px;color:var(--mute);display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{font-size:14px;display:flex;align-items:center;gap:6px;min-height:44px}
+.num{width:5.5em;font:16px Inter,sans-serif;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.full{margin-top:28px}
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:24px}
+#tsw{height:320px;border:1px solid var(--rule);border-radius:10px}
+#tdw,#frw{height:300px;border:1px solid var(--rule);border-radius:10px}
+@media(max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.who{grid-template-columns:1fr}#tsw,#tdw,#frw{height:250px}}
+</style>
+</head>
+<body>
+<header><div class="band"><div class="wrap">
+<h1>Romeo y Julieta bajo influencias externas</h1>
+<p>Los amigos, las familias, el verano: algo de afuera empuja los sentimientos de ambos. Agrega una influencia constante o periódica y observa qué pasa a largo plazo.</p>
+</div></div></header>
+
+<main class="band"><div class="wrap">
+<div class="main">
+ <section>
+  <div class="fig" id="phw"><canvas id="ph" aria-label="Plano de fase de R y J con forzamiento"></canvas></div>
+  <div class="leg"><span><i style="color:var(--rom)"></i>R′ = 0</span><span><i style="color:var(--jul)"></i>J′ = 0</span><span><i style="border-top-style:solid;color:var(--ink)"></i>direcciones propias por x*</span><span><em>◆</em>equilibrio x*</span></div>
+  <p class="cap">Cada curva de color es una condición inicial distinta; haz clic para agregar otra. Las nulclinas y x* usan la parte constante de la influencia; las flechas muestran el campo completo en el instante t de la trayectoria seleccionada.</p>
+  <div class="seg" style="margin-top:8px"><span>Zoom</span><button data-z="3" class="on">±3</button><button data-z="6">±6</button><button data-z="12">±12</button></div>
+
+  <div class="full">
+ <h2>Series de tiempo</h2>
+ <div class="fig" id="tsw"><canvas id="ts" aria-label="R(t) y J(t)"></canvas></div>
+ <p class="cap" id="tscap"></p>
+</div>
+ </section>
+
+ <aside class="stack">
+  <div class="panel">
+   <h3>Configuraciones</h3>
+   <div class="presets" id="presets"></div>
+  </div>
+  <div class="panel">
+   <p class="eq"><span class="r">R′</span> = <b id="ea">a</b>·<span class="r">R</span> + <b id="eb">b</b>·<span class="j">J</span> <span class="x">+ <b id="ef1"></b> + <b id="eF1"></b>·cos(<b id="eW1"></b>t)</span><br><span class="j">J′</span> = <b id="ec">c</b>·<span class="r">R</span> + <b id="ed">d</b>·<span class="j">J</span> <span class="x">+ <b id="ef2"></b> + <b id="eF2"></b>·cos(<b id="eW2"></b>t)</span></p>
+   <div class="sl"><label for="sa">a</label><input type="range" id="sa" min="-2" max="2" step="0.05"><output id="oa"></output><small>Romeo ante sus propios sentimientos</small></div>
+   <div class="sl"><label for="sb">b</label><input type="range" id="sb" min="-2" max="2" step="0.05"><output id="ob"></output><small>Romeo ante el amor de Julieta</small></div>
+   <div class="sl jr"><label for="sc">c</label><input type="range" id="sc" min="-2" max="2" step="0.05"><output id="oc"></output><small>Julieta ante el amor de Romeo</small></div>
+   <div class="sl jr"><label for="sd">d</label><input type="range" id="sd" min="-2" max="2" step="0.05"><output id="od"></output><small>Julieta ante sus propios sentimientos</small></div>
+  </div>
+  <div class="panel ext">
+   <h3>Influencias externas</h3>
+   <div class="sl ex"><label for="sf1">f₁</label><input type="range" id="sf1" min="-2" max="2" step="0.05"><output id="of1"></output><small>Constante sobre Romeo (+ a favor, − en contra)</small></div>
+   <div class="sl ex"><label for="sf2">f₂</label><input type="range" id="sf2" min="-2" max="2" step="0.05"><output id="of2"></output><small>Constante sobre Julieta</small></div>
+   <div class="sl ex"><label for="sF1">F₁</label><input type="range" id="sF1" min="0" max="2" step="0.05"><output id="oF1"></output><small>Amplitud periódica sobre Romeo</small></div>
+   <div class="sl ex"><label for="sF2">F₂</label><input type="range" id="sF2" min="0" max="2" step="0.05"><output id="oF2"></output><small>Amplitud periódica sobre Julieta</small></div>
+   <div class="sl ex"><label for="sW">Ω</label><input type="range" id="sW" min="0.1" max="3" step="0.05"><output id="oW"></output><small>Frecuencia de la influencia periódica (período 2π/Ω)</small></div>
+  </div>
+  <div class="panel">
+   <div id="type"></div>
+   <p id="interp"></p>
+   <p id="eqp"></p>
+   <div class="ro" id="ro"></div>
+   <div class="who"><div><span>Estilo de Romeo (a, b)</span><b id="sr"></b></div><div><span>Estilo de Julieta (d, c)</span><b id="sj"></b></div></div>
+  </div>
+  <div class="panel stack">
+   <div class="row">
+    <button id="play" class="pri">Pausar</button>
+    <button id="restart">Reiniciar</button>
+    <button id="clear">Limpiar</button>
+   </div>
+   <div class="sl"><label for="sp">Vel.</label><input type="range" id="sp" min="0.5" max="8" step="0.5" value="2"><output id="osp">2×</output></div>
+   <div class="row">
+    <label>R₀ <input class="num" id="r0" type="number" step="0.1" value="1"></label>
+    <label>J₀ <input class="num" id="j0" type="number" step="0.1" value="0.5"></label>
+    <button id="add">Agregar</button>
+   </div>
+   <div class="row">
+    <label><input type="checkbox" id="cf" checked> Campo</label>
+    <label><input type="checkbox" id="cn" checked> Nulclinas</label>
+    <label><input type="checkbox" id="ce" checked> Vectores propios</label>
+   </div>
+  </div>
+ </aside>
+</div>
+
+
+<div class="two">
+ <section>
+  <h2>Plano traza–determinante</h2>
+  <div class="fig" id="tdw"><canvas id="td" aria-label="Plano traza determinante"></canvas></div>
+  <p class="cap">La influencia externa no cambia A: el tipo del equilibrio x* es el mismo que sin influencia.</p>
+ </section>
+ <section>
+  <h2>Respuesta a la influencia periódica</h2>
+  <div class="fig" id="frw"><canvas id="fr" aria-label="Amplitud de la respuesta según Ω"></canvas></div>
+  <p class="cap">Amplitud de la oscilación de R y de J a largo plazo (respuesta estacionaria) según la frecuencia Ω. Solo describe el largo plazo cuando el equilibrio es estable.</p>
+ </section>
+</div>
+</div></main>
+
+<div hidden id="pal"><i data-k="ink" style="color:var(--ink)"></i><i data-k="mute" style="color:var(--mute)"></i><i data-k="rule" style="color:var(--rule)"></i><i data-k="bg" style="color:var(--bg)"></i><i data-k="rom" style="color:var(--rom)"></i><i data-k="jul" style="color:var(--jul)"></i><i data-k="ext" style="color:var(--ext)"></i><i data-k="t1" style="color:var(--t1)"></i><i data-k="t2" style="color:var(--t2)"></i><i data-k="t3" style="color:var(--t3)"></i><i data-k="t4" style="color:var(--t4)"></i><i data-k="t5" style="color:var(--t5)"></i></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DT=0.01, TMAX=150, STORE=3, WIN=20;
+let L=3;
+const P={a:-1,b:0.5,c:0.5,d:-1,f1:1,f2:1,F1:0,F2:0,W:1};
+let trajs=[], sel=-1, playing=true, speed=2, nTr=0;
+const show={field:true,nul:true,eig:true};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(n,k=2)=>(Math.abs(n)<5e-4?0:n).toFixed(k).replace('-','−');
+
+const PRESETS=[
+ {n:'Los amigos los empujan',p:{a:-1,b:0.5,c:0.5,d:-1,f1:1,f2:1,F1:0,F2:0,W:1},x:[[0,0],[-2,1],[1,-2.5],[-2.5,-2.5]],z:3},
+ {n:'Montescos y Capuletos',p:{a:-1,b:0.5,c:0.5,d:-1,f1:-1,f2:-1,F1:0,F2:0,W:1},x:[[2,2],[0,0],[2.5,-1]],z:3},
+ {n:'Solo la familia de Julieta se opone',p:{a:-1,b:0.5,c:0.5,d:-1,f1:0,f2:-1,F1:0,F2:0,W:1},x:[[2,2],[0,0],[-2,2]],z:3},
+ {n:'Un mal comienzo perdonado',p:{a:-0.5,b:1,c:1,d:-0.5,f1:1,f2:1,F1:0,F2:0,W:1},x:[[-1,-2.5],[-2.5,-1],[-1.5,-2.7],[0,-2.5]],z:3},
+ {n:'Se hace la difícil, con presión',p:{a:0,b:1,c:-1,d:0,f1:1,f2:1,F1:0,F2:0,W:1},x:[[1,0],[2,-1],[0,-1]],z:3},
+ {n:'Verano: tira y afloja forzado',p:{a:0,b:1,c:-1,d:0,f1:0,f2:0,F1:0,F2:0.5,W:0.6},x:[[1,0]],z:6},
+ {n:'Resonancia',p:{a:0,b:1,c:-1,d:0,f1:0,f2:0,F1:0,F2:0.5,W:1},x:[[1,0]],z:12},
+ {n:'Verano, pero se les pasa',p:{a:-0.15,b:1,c:-1,d:-0.15,f1:0,f2:0,F1:0,F2:0.5,W:1},x:[[2.5,0],[-2,2],[0,0]],z:3}
+];
+
+function g(t){const c=Math.cos(P.W*t);return [P.f1+P.F1*c,P.f2+P.F2*c]}
+function f(t,x,y){const e=g(t);return [P.a*x+P.b*y+e[0], P.c*x+P.d*y+e[1]]}
+function step(tr){
+ const {x,y,t}=tr;
+ const k1=f(t,x,y),k2=f(t+DT/2,x+DT/2*k1[0],y+DT/2*k1[1]),k3=f(t+DT/2,x+DT/2*k2[0],y+DT/2*k2[1]),k4=f(t+DT,x+DT*k3[0],y+DT*k3[1]);
+ tr.x+=DT/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);tr.y+=DT/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);tr.t+=DT;tr.n++;
+ if(tr.n%STORE===0)tr.pts.push([tr.t,tr.x,tr.y]);
+ if(Math.hypot(tr.x,tr.y)>100||tr.t>=TMAX||!isFinite(tr.x)){tr.done=true;tr.pts.push([tr.t,tr.x,tr.y])}
+}
+function mk(x0,y0){return {x0,y0,x:x0,y:y0,t:0,n:0,pts:[[0,x0,y0]],done:false,col:'t'+(nTr++%5+1)}}
+function add(x0,y0){trajs.push(mk(x0,y0));sel=trajs.length-1}
+function restart(){trajs=trajs.map(t=>Object.assign(mk(t.x0,t.y0),{col:t.col}))}
+
+function quad(R,J){const e=0.05;if(Math.abs(R)<e&&Math.abs(J)<e)return 'indiferencia';if(R>0&&J>0)return 'enganchados los dos';if(R<0&&J<0)return 'se tienen mala';if(R>0&&J<0)return 'Romeo enganchado, Julieta no lo pesca';if(R<0&&J>0)return 'Julieta enganchada, Romeo no la pesca';return 'en un eje: uno de los dos indiferente'}
+
+function analyze(){
+ const {a,b,c,d}=P, tau=a+d, det=a*d-b*c, disc=tau*tau-4*det, e=1e-9;
+ let l1,l2,complex=false,re,im;
+ if(disc<-e){complex=true;re=tau/2;im=Math.sqrt(-disc)/2}else{const s=Math.sqrt(Math.max(disc,0));l1=(tau+s)/2;l2=(tau-s)/2}
+ const per=P.F1>0||P.F2>0, sing=Math.abs(det)<1e-6;
+ let type,interp,kind;
+ if(sing){type='Caso degenerado';interp='Δ = 0: no hay un equilibrio único. Con influencia constante, en general los sentimientos derivan sin detenerse.';kind='deg'}
+ else if(det<0){type='Punto silla en x*';interp='Destino polarizado: según cómo empiecen, terminan pololeando a full o tirándose los platos. La recta propia estable que pasa por x* separa ambos destinos.';kind='uns'}
+ else if(complex){
+  if(Math.abs(tau)<1e-6){type='Centro en x*';interp='Tira y afloja eterno alrededor de x*.';kind='cen'}
+  else if(tau<0){type='Espiral estable en x*';interp='Van y vuelven, cada vez menos, hasta quedarse en x*.';kind='st'}
+  else{type='Espiral inestable en x*';interp='Oscilaciones cada vez más violentas alrededor de x*.';kind='uns'}
+ }else{
+  if(tau<0){type='Nodo estable en x*';interp='Se acercan a x* sin vueltas, desde cualquier inicio.';kind='st'}
+  else{type='Nodo inestable en x*';interp='Se alejan de x* sin control.';kind='uns'}
+ }
+ if(per){
+  if(kind==='st')interp+=' Con la influencia periódica, a largo plazo olvidan cómo empezaron: oscilan con la frecuencia Ω de la influencia alrededor de x*.';
+  else if(kind==='cen')interp+=' Con la influencia periódica: si Ω está lejos de la frecuencia propia ω, la respuesta queda acotada; si Ω = ω hay resonancia y el tira y afloja crece sin límite.';
+  else if(kind==='uns')interp+=' La influencia periódica no evita que diverjan.';
+ }
+ let xs=null;
+ if(!sing)xs=[-(d*P.f1-b*P.f2)/det,-(-c*P.f1+a*P.f2)/det];
+ const ev=[];
+ if(!complex&&!sing)for(const l of [l1,l2]){let v;if(Math.abs(b)>e)v=[b,l-a];else if(Math.abs(c)>e)v=[l-d,c];else v=Math.abs(l-a)<e?[1,0]:[0,1];const n=Math.hypot(...v);ev.push({l,v:[v[0]/n,v[1]/n]})}
+ return {tau,det,disc,complex,re,im,l1,l2,type,interp,ev,xs,kind,per};
+}
+function style(self,resp,fem){
+ const o=fem?'a':'o', z=v=>Math.abs(v)<1e-9;
+ if(z(self)&&z(resp))return 'Le da lo mismo';
+ if(z(self))return resp>0?'Recíproc'+o:'Se hace '+(fem?'la':'el')+' difícil';
+ if(z(resp))return self>0?'Se ilusiona sol'+o:'Se le pasa sol'+o;
+ if(self>0)return resp>0?'Enamoradiz'+o:'Creíd'+o;
+ return resp>0?'Va con calma':'No pesca';
+}
+// amplitud estacionaria |X| con (iΩI − A)X = F
+const cm=(p,q)=>[p[0]*q[0]-p[1]*q[1],p[0]*q[1]+p[1]*q[0]];
+const cd=(p,q)=>{const m=q[0]*q[0]+q[1]*q[1];return [(p[0]*q[0]+p[1]*q[1])/m,(p[1]*q[0]-p[0]*q[1])/m]};
+function resp(W){
+ const {a,b,c,d,F1,F2}=P, A=[-a,W], D=[-d,W];
+ const det=cm(A,D); det[0]-=b*c;
+ if(Math.hypot(det[0],det[1])<1e-9)return [Infinity,Infinity];
+ const X1=cd([D[0]*F1+b*F2,D[1]*F1],det), X2=cd([c*F1+A[0]*F2,A[1]*F2],det);
+ return [Math.hypot(...X1),Math.hypot(...X2)];
+}
+
+let A;
+const KEYS=['a','b','c','d','f1','f2','F1','F2','W'];
+function updateInfo(){
+ A=analyze();
+ for(const k of KEYS){$('o'+k).textContent=fmt(P[k]);$('s'+k).value=P[k]}
+ for(const k of 'abcd')$('e'+k).textContent=fmt(P[k]);
+ $('ef1').textContent=fmt(P.f1);$('ef2').textContent=fmt(P.f2);$('eF1').textContent=fmt(P.F1);$('eF2').textContent=fmt(P.F2);$('eW1').textContent=$('eW2').textContent=fmt(P.W);
+ $('type').textContent=A.type;$('interp').textContent=A.interp;
+ $('eqp').textContent=A.xs?'x* = ('+fmt(A.xs[0])+', '+fmt(A.xs[1])+'): '+quad(A.xs[0],A.xs[1])+'.':'Sin equilibrio único.';
+ const lam=A.complex?[fmt(A.re)+' + '+fmt(A.im)+'i',fmt(A.re)+' − '+fmt(A.im)+'i']:[fmt(A.l1),fmt(A.l2)];
+ const cells=[['τ = a + d',fmt(A.tau)],['Δ = ad − bc',fmt(A.det)],['τ² − 4Δ',fmt(A.disc)],['λ₁',lam[0]],['λ₂',lam[1]]];
+ if(A.complex)cells.push(['Frecuencia propia ω',fmt(A.im)]);
+ if(A.per){cells.push(['Período de la influencia',fmt(2*Math.PI/P.W)]);if(A.complex)cells.push(['Ω / ω',fmt(P.W/A.im)]);
+  if(A.kind==='st'){const r=resp(P.W);cells.push(['Amplitud teórica R',fmt(r[0])],['Amplitud teórica J',fmt(r[1])])}}
+ $('ro').innerHTML=cells.map(c=>'<div><span>'+c[0]+'</span><b>'+c[1]+'</b></div>').join('');
+ $('sr').textContent=style(P.a,P.b,false);$('sj').textContent=style(P.d,P.c,true);
+}
+
+const pal={};
+function readPal(){for(const i of $('pal').children)pal[i.dataset.k]=getComputedStyle(i).color}
+function prep(cv){const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,W,H);return [c,W,H]}
+function arrow(c,x1,y1,x2,y2,h){const an=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(an-0.45),y2-h*Math.sin(an-0.45));c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(an+0.45),y2-h*Math.sin(an+0.45));c.stroke()}
+function text(c,s,x,y,col,al='left',bl='alphabetic',font='13px Inter,sans-serif'){c.font=font;c.textAlign=al;c.textBaseline=bl;c.lineWidth=4;c.strokeStyle=pal.bg;c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
+function ticks(m){const raw=m/3,p=10**Math.floor(Math.log10(raw)),k=raw/p;return (k<1.5?1:k<3.5?2:5)*p}
+
+let geo;
+function drawPhase(){
+ const [c,W,H]=prep($('ph')), s=Math.min(W,H)/(2*L), cx=W/2, cy=H/2;
+ geo={s,cx,cy};
+ const X=x=>cx+x*s, Y=y=>cy-y*s;
+ c.globalAlpha=.06;c.fillStyle=pal.rom;c.fillRect(cx,0,W-cx,cy);c.fillStyle=pal.mute;c.fillRect(0,cy,cx,H-cy);c.globalAlpha=1;
+ c.strokeStyle=pal.rule;c.lineWidth=1;const gs=ticks(L);
+ for(let k=-Math.floor(L/gs)*gs;k<=L;k+=gs){c.beginPath();c.moveTo(X(k),0);c.lineTo(X(k),H);c.moveTo(0,Y(k));c.lineTo(W,Y(k));c.stroke()}
+ c.strokeStyle=pal.mute;c.lineWidth=1.2;c.beginPath();c.moveTo(0,cy);c.lineTo(W,cy);c.moveTo(cx,0);c.lineTo(cx,H);c.stroke();
+ text(c,'±'+L,W-8,cy+8,pal.mute,'right','top');
+ const sm=W<420;
+ text(c,'Enganchados los dos',W-8,16,pal.mute,'right','top');
+ text(c,'Se tienen mala',8,H-8,pal.mute,'left','bottom');
+ text(c,sm?'J enganchada':'Julieta enganchada, Romeo no la pesca',8,16,pal.mute,'left','top');
+ text(c,sm?'R enganchado':'Romeo enganchado, Julieta no lo pesca',W-8,H-8,pal.mute,'right','bottom');
+ text(c,'R',W-8,cy-8,pal.rom,'right','bottom','600 15px Inter,sans-serif');
+ text(c,'J',cx+8,8,pal.jul,'left','top','600 15px Inter,sans-serif');
+ const tnow=trajs[sel]?trajs[sel].t:0;
+ if(show.field){
+  const n=sm?11:15, st=2*L/n;let mx=0;
+  const vs=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-L+st*(i+.5),y=-L+st*(j+.5),[u,v]=f(tnow,x,y),m=Math.hypot(u,v);vs.push([x,y,u,v,m]);mx=Math.max(mx,m)}
+  c.strokeStyle=pal.mute;c.lineWidth=1.1;
+  for(const [x,y,u,v,m] of vs){if(m<1e-9)continue;const len=st*s*.62*(.35+.65*Math.min(1,m/(mx||1)));const ux=u/m,uy=v/m;c.globalAlpha=.3+.4*Math.min(1,m/(mx||1));arrow(c,X(x)-ux*len/2,Y(y)+uy*len/2,X(x)+ux*len/2,Y(y)-uy*len/2,5)}
+  c.globalAlpha=1;
+ }
+ // recta p·(R,J) + q = 0
+ const lineEq=(p1,p2,q,col)=>{const n=Math.hypot(p1,p2);if(n<1e-9)return;const x0=-q*p1/(n*n),y0=-q*p2/(n*n),dx=-p2/n,dy=p1/n,k=4*L;c.setLineDash([7,6]);c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(X(x0-dx*k),Y(y0-dy*k));c.lineTo(X(x0+dx*k),Y(y0+dy*k));c.stroke();c.setLineDash([])};
+ if(show.nul){lineEq(P.a,P.b,P.f1,pal.rom);lineEq(P.c,P.d,P.f2,pal.jul)}
+ const xs=A.xs||[0,0];
+ if(show.eig&&A.xs)for(const e of A.ev){const k=4*L;c.strokeStyle=pal.ink;c.lineWidth=1.6;c.beginPath();c.moveTo(X(xs[0]-e.v[0]*k),Y(xs[1]-e.v[1]*k));c.lineTo(X(xs[0]+e.v[0]*k),Y(xs[1]+e.v[1]*k));c.stroke();
+  let [vx,vy]=e.v;if(vy<0||(vy===0&&vx<0)){vx=-vx;vy=-vy}let r=L*.8,px=xs[0]+vx*r,py=xs[1]+vy*r;
+  for(let it=0;it<20&&(Math.abs(px)>L*.92||Math.abs(py)>L*.92);it++){r*=.85;px=xs[0]+vx*r;py=xs[1]+vy*r}
+  const lx=X(px),rt=lx>W-90;text(c,'λ = '+fmt(e.l),rt?lx-6:lx+6,Math.max(Y(py)-6,48),pal.ink,rt?'right':'left','bottom','600 13px Inter,sans-serif')}
+ trajs.forEach((tr,i)=>{
+  const col=pal[tr.col];c.strokeStyle=col;c.lineWidth=i===sel?2.4:1.6;c.beginPath();
+  tr.pts.forEach((p,k)=>k?c.lineTo(X(p[1]),Y(p[2])):c.moveTo(X(p[1]),Y(p[2])));c.lineTo(X(tr.x),Y(tr.y));c.stroke();
+  c.lineWidth=1.5;c.beginPath();c.arc(X(tr.x0),Y(tr.y0),4,0,7);c.stroke();
+  if(Math.abs(tr.x)<=L*1.2&&Math.abs(tr.y)<=L*1.2){c.fillStyle=col;c.globalAlpha=.25;c.beginPath();c.arc(X(tr.x),Y(tr.y),11,0,7);c.fill();c.globalAlpha=1;c.beginPath();c.arc(X(tr.x),Y(tr.y),5.5,0,7);c.fill()}
+ });
+ c.fillStyle=pal.ink;c.beginPath();c.arc(cx,cy,3,0,7);c.fill();
+ if(A.xs&&Math.abs(xs[0])<=L&&Math.abs(xs[1])<=L){const px=X(xs[0]),py=Y(xs[1]);c.fillStyle=pal.ext;c.strokeStyle=pal.bg;c.lineWidth=2;c.beginPath();c.moveTo(px,py-9);c.lineTo(px+9,py);c.lineTo(px,py+9);c.lineTo(px-9,py);c.closePath();c.fill();c.stroke();
+  text(c,'x*',px+12,py+12,pal.ext,'left','top','700 15px Inter,sans-serif')}
+ else if(A.xs){text(c,'x* fuera de vista: usa el zoom',W/2,H-30,pal.ext,'center','bottom','600 13px Inter,sans-serif')}
+}
+
+function drawTS(){
+ const [c,W,H]=prep($('ts')), m={l:46,r:56,t:14,b:30};
+ const tr=trajs[sel];
+ if(!tr){text(c,'Agrega una trayectoria para ver R(t) y J(t).',W/2,H/2,pal.mute,'center','middle');$('tscap').textContent='';return}
+ const tm=Math.max(20,Math.ceil(tr.t/10)*10);let ym=1;for(const p of tr.pts)ym=Math.max(ym,Math.abs(p[1]),Math.abs(p[2]));if(A.xs)ym=Math.max(ym,Math.abs(A.xs[0]),Math.abs(A.xs[1]));ym*=1.1;
+ const X=t=>m.l+t/tm*(W-m.l-m.r), Y=v=>m.t+(1-(v+ym)/(2*ym))*(H-m.t-m.b);
+ c.strokeStyle=pal.rule;c.lineWidth=1;
+ const tstep=ticks(tm)*(W<520?2:1);
+ for(let t=0;t<=tm+1e-9;t+=tstep){c.beginPath();c.moveTo(X(t),m.t);c.lineTo(X(t),H-m.b);c.stroke();text(c,fmt(t,0),X(t),H-m.b+6,pal.mute,'center','top')}
+ const vs=ticks(ym/1.1);for(let v=-Math.floor(ym/1.1/vs)*vs;v<=ym/1.1+1e-9;v+=vs){c.beginPath();c.moveTo(m.l,Y(v));c.lineTo(W-m.r,Y(v));c.stroke();text(c,fmt(v,vs<1?1:0),m.l-6,Y(v),pal.mute,'right','middle')}
+ c.strokeStyle=pal.mute;c.beginPath();c.moveTo(m.l,Y(0));c.lineTo(W-m.r,Y(0));c.stroke();
+ if(A.xs){c.setLineDash([5,5]);c.lineWidth=1.4;for(const [v,col] of [[A.xs[0],pal.rom],[A.xs[1],pal.jul]]){c.strokeStyle=col;c.beginPath();c.moveTo(m.l,Y(v));c.lineTo(W-m.r,Y(v));c.stroke()}c.setLineDash([]);
+  text(c,'R*',W-m.r+4,Y(A.xs[0]),pal.rom,'left','middle','600 13px Inter,sans-serif');text(c,'J*',W-m.r+4,Y(A.xs[1])+(Math.abs(Y(A.xs[0])-Y(A.xs[1]))<14?14:0),pal.jul,'left','middle','600 13px Inter,sans-serif')}
+ c.save();c.beginPath();c.rect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);c.clip();
+ for(const [k,col] of [[1,pal.rom],[2,pal.jul]]){c.strokeStyle=col;c.lineWidth=2;c.beginPath();tr.pts.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[k])):c.moveTo(X(p[0]),Y(p[k])));c.lineTo(X(tr.t),Y(k===1?tr.x:tr.y));c.stroke()}
+ c.restore();
+ text(c,'t',W-m.r,H-m.b-6,pal.mute,'right','bottom');
+ text(c,'R(t)',m.l+8,m.t+4,pal.rom,'left','top','600 13px Inter,sans-serif');text(c,'J(t)',m.l+50,m.t+4,pal.jul,'left','top','600 13px Inter,sans-serif');
+ let msg='Trayectoria desde (R₀, J₀) = ('+fmt(tr.x0,1)+', '+fmt(tr.y0,1)+'). t = '+fmt(tr.t,1)+'. Estado actual: '+quad(tr.x,tr.y)+'.';
+ if(tr.t>=40&&A.xs){let aR=0,aJ=0;for(const p of tr.pts)if(p[0]>=tr.t-WIN){aR=Math.max(aR,Math.abs(p[1]-A.xs[0]));aJ=Math.max(aJ,Math.abs(p[2]-A.xs[1]))}
+  msg+=' Amplitud medida en las últimas '+WIN+' unidades de tiempo (máxima distancia a x*): R '+fmt(aR)+', J '+fmt(aJ)+'.'}
+ else if(A.xs)msg+=' La amplitud a largo plazo se mide desde t = 40.';
+ if(tr.done&&tr.t<TMAX)msg+=' La trayectoria se alejó demasiado y se detuvo.';
+ $('tscap').textContent=msg;
+}
+
+function drawTD(){
+ const [c,W,H]=prep($('td')), m={l:30,r:12,t:12,b:26}, T0=-4.5,T1=4.5,D0=-3,D1=5;
+ const X=t=>m.l+(t-T0)/(T1-T0)*(W-m.l-m.r), Y=d=>m.t+(1-(d-D0)/(D1-D0))*(H-m.t-m.b);
+ c.globalAlpha=.07;c.fillStyle=pal.mute;c.fillRect(m.l,Y(0),W-m.l-m.r,Y(D0)-Y(0));c.globalAlpha=1;
+ c.strokeStyle=pal.mute;c.lineWidth=1.2;c.beginPath();c.moveTo(m.l,Y(0));c.lineTo(W-m.r,Y(0));c.moveTo(X(0),m.t);c.lineTo(X(0),H-m.b);c.stroke();
+ c.strokeStyle=pal.ink;c.lineWidth=1.6;c.beginPath();for(let t=T0;t<=T1;t+=.05){const d=t*t/4;t===T0?c.moveTo(X(t),Y(d)):c.lineTo(X(t),Y(d))}c.stroke();
+ text(c,'τ',W-m.r,Y(0)-6,pal.mute,'right','bottom');text(c,'Δ',X(0)+6,m.t,pal.mute,'left','top');
+ const sm=W<420;
+ text(c,'sillas',X(sm?-2.6:-3),Y(-1.8),pal.mute,'center','middle');
+ text(c,sm?'esp. est.':'espiral estable',X(-1.25),Y(3.9),pal.mute,'center','middle');
+ text(c,sm?'esp. inest.':'espiral inestable',X(1.25),Y(3.9),pal.mute,'center','middle');
+ text(c,sm?'nodo est.':'nodo estable',X(-3.4),Y(1),pal.mute,'center','middle');
+ text(c,sm?'nodo inest.':'nodo inestable',X(3.4),Y(1),pal.mute,'center','middle');
+ text(c,'centros',X(0)+6,Y(2.4),pal.mute,'left','middle');
+ const px=Math.max(T0,Math.min(T1,A.tau)),py=Math.max(D0,Math.min(D1,A.det));
+ c.fillStyle=pal.rom;c.globalAlpha=.25;c.beginPath();c.arc(X(px),Y(py),12,0,7);c.fill();c.globalAlpha=1;c.beginPath();c.arc(X(px),Y(py),6,0,7);c.fill();
+ text(c,'('+fmt(A.tau,1)+', '+fmt(A.det,1)+')',X(px)+(px>2?-14:14),Y(py)-12,pal.rom,px>2?'right':'left','bottom','600 13px Inter,sans-serif');
+}
+
+function drawFR(){
+ const [c,W,H]=prep($('fr')), m={l:40,r:14,t:14,b:30}, W0=0,W1=3;
+ if(!(P.F1>0||P.F2>0)){text(c,'Sube F₁ o F₂ para ver la curva de respuesta.',W/2,H/2,pal.mute,'center','middle');return}
+ const N=300, pts=[];let mx=0;
+ for(let i=0;i<=N;i++){const w=W0+(W1-W0)*i/N||1e-3,r=resp(w);pts.push([w,r[0],r[1]]);for(const v of [r[0],r[1]])if(isFinite(v))mx=Math.max(mx,v)}
+ const cap=Math.max(0.5,Math.min(mx,8*Math.max(P.F1,P.F2,0.1)))*1.1;
+ const X=w=>m.l+(w-W0)/(W1-W0)*(W-m.l-m.r), Y=v=>m.t+(1-Math.min(v,cap*1.02)/cap)*(H-m.t-m.b);
+ c.strokeStyle=pal.rule;c.lineWidth=1;
+ for(let w=0;w<=3;w+=0.5){if(W<520&&w%1)continue;c.beginPath();c.moveTo(X(w),m.t);c.lineTo(X(w),H-m.b);c.stroke();text(c,fmt(w,1),X(w),H-m.b+6,pal.mute,'center','top')}
+ const vs=ticks(cap/1.1);for(let v=0;v<=cap+1e-9;v+=vs){c.beginPath();c.moveTo(m.l,Y(v));c.lineTo(W-m.r,Y(v));c.stroke();text(c,fmt(v,vs<1?1:0),m.l-6,Y(v),pal.mute,'right','middle')}
+ text(c,'Ω',W-m.r,H-m.b-6,pal.mute,'right','bottom');
+ if(A.complex&&A.im<=W1){c.setLineDash([4,5]);c.strokeStyle=pal.mute;c.beginPath();c.moveTo(X(A.im),m.t);c.lineTo(X(A.im),H-m.b);c.stroke();c.setLineDash([]);text(c,'ω',X(A.im)+4,m.t+2,pal.mute,'left','top')}
+ c.save();c.beginPath();c.rect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);c.clip();
+ for(const [k,col] of [[1,pal.rom],[2,pal.jul]]){c.strokeStyle=col;c.lineWidth=2;c.beginPath();let on=false;for(const p of pts){const v=p[k];if(!isFinite(v)){on=false;continue}on?c.lineTo(X(p[0]),Y(v)):c.moveTo(X(p[0]),Y(v));on=true}c.stroke()}
+ c.restore();
+ c.strokeStyle=pal.ext;c.lineWidth=2;c.beginPath();c.moveTo(X(P.W),m.t);c.lineTo(X(P.W),H-m.b);c.stroke();
+ text(c,'Ω actual',Math.min(X(P.W)+5,W-m.r-60),H-m.b-8,pal.ext,'left','bottom','600 13px Inter,sans-serif');
+ text(c,'|R|',m.l+8,m.t+4,pal.rom,'left','top','600 13px Inter,sans-serif');text(c,'|J|',m.l+40,m.t+4,pal.jul,'left','top','600 13px Inter,sans-serif');
+ if(A.kind!=='st')text(c,'Equilibrio no estable: la curva no describe el largo plazo',W/2,m.t+24,pal.mute,'center','top');
+}
+
+function frame(){
+ if(playing){const n=reduced?20000:Math.round(4*speed);for(const tr of trajs)for(let k=0;k<n&&!tr.done;k++)step(tr)}
+ readPal();drawPhase();drawTS();drawTD();drawFR();
+ requestAnimationFrame(frame);
+}
+
+function setZoom(z){L=z;document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',+b.dataset.z===z))}
+function loadPreset(i){const pr=PRESETS[i];Object.assign(P,pr.p);updateInfo();setZoom(pr.z);trajs=[];nTr=0;pr.x.forEach(([x,y])=>add(x,y));sel=0;
+ document.querySelectorAll('#presets button').forEach((b,k)=>b.classList.toggle('on',k===i));if(!playing)togglePlay()}
+
+$('presets').innerHTML=PRESETS.map((p,i)=>'<button data-i="'+i+'">'+p.n+'</button>').join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)loadPreset(+b.dataset.i)});
+for(const k of KEYS)$('s'+k).addEventListener('input',e=>{P[k]=+e.target.value;updateInfo();restart();document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('on'))});
+document.querySelectorAll('[data-z]').forEach(b=>b.addEventListener('click',()=>setZoom(+b.dataset.z)));
+function togglePlay(){playing=!playing;$('play').textContent=playing?'Pausar':'Reproducir'}
+$('play').addEventListener('click',togglePlay);
+$('restart').addEventListener('click',()=>{restart();if(!playing)togglePlay()});
+$('clear').addEventListener('click',()=>{trajs=[];sel=-1;nTr=0});
+$('sp').addEventListener('input',e=>{speed=+e.target.value;$('osp').textContent=speed+'×'});
+$('add').addEventListener('click',()=>{const x=+$('r0').value,y=+$('j0').value;if(isFinite(x)&&isFinite(y))add(x,y)});
+$('cf').addEventListener('change',e=>show.field=e.target.checked);
+$('cn').addEventListener('change',e=>show.nul=e.target.checked);
+$('ce').addEventListener('change',e=>show.eig=e.target.checked);
+$('ph').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left-geo.cx)/geo.s,y=-(e.clientY-r.top-geo.cy)/geo.s;add(+x.toFixed(2),+y.toFixed(2));$('r0').value=x.toFixed(2);$('j0').value=y.toFixed(2)});
+
+loadPreset(0);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

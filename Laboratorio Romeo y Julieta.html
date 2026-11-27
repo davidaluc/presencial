@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio Romeo y Julieta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a teaching lab bench, calm and exact
+   IDEA a two-character play staged on the phase plane: Romeo in crimson, Julieta in blue
+   PICTURE the live phase portrait, large, trajectories travelling as the play runs
+   COLOUR white ground, deep wine title band, crimson Romeo, blue Julieta
+   TYPE Cormorant Garamond for titles + Inter for everything working
+   LAYOUT laptop: plane left (wide), controls right; below, time series + trace-determinant; phone: title, plane, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141017);--ink:light-dark(#1a1419,#f2edf2);--mute:light-dark(#6b6270,#aaa0ae);--rule:light-dark(#e7e1e7,#2f2836);--panel:light-dark(#faf6f8,#1c1720);--wine:light-dark(#4a0f27,#2a0a18);--rom:light-dark(#c0143c,#ff5f7e);--jul:light-dark(#1f5fd1,#82a9ff);--t1:light-dark(#c0143c,#ff5f7e);--t2:light-dark(#1f5fd1,#82a9ff);--t3:light-dark(#b86b00,#f0a640);--t4:light-dark(#11806a,#4fd1b0);--t5:light-dark(#6a3fc4,#b49bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--wine);color:#fff}
+header .band{padding-block:clamp(18px,2.5vw,30px)}
+h1{font:700 clamp(32px,4.4vw,50px)/1.05 "Cormorant Garamond",Georgia,serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+header p{margin:8px 0 0;max-width:70ch;color:#f3dbe4}
+h2{font:700 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+.main{display:grid;gap:24px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+.fig{position:relative}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#phw{aspect-ratio:1/1;border:1px solid var(--rule);border-radius:10px;cursor:crosshair;max-height:82vh}
+.cap{font-size:14px;color:var(--mute);margin:8px 0 0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:6px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.stack{display:grid;gap:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--jul);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri{background:var(--rom);border-color:var(--rom);color:#fff}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:4px 0}
+.sl label{font-weight:600;white-space:nowrap}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl small{grid-column:1/-1;color:var(--mute);font-size:13px;margin-top:-6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--rom);background:transparent}
+.jr input[type=range]{accent-color:var(--jul)}
+.eq{font:500 17px/1.6 "Cambria Math","Times New Roman",serif;margin:0 0 6px}
+.eq .r{color:var(--rom)}.eq .j{color:var(--jul)}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px 14px;margin:10px 0}
+.ro div{border-top:1px solid var(--rule);padding-top:4px}
+.ro span{display:block;font-size:13px;color:var(--mute)}
+.ro b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+#type{font:700 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:4px 0}
+#interp{margin:0}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.who div{border-left:3px solid var(--rom);padding-left:10px}
+.who div+div{border-color:var(--jul)}
+.who span{font-size:13px;color:var(--mute);display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{font-size:14px;display:flex;align-items:center;gap:6px;min-height:44px}
+.num{width:5.5em;font:16px Inter,sans-serif;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-top:24px}
+#tsw,#tdw{height:300px;border:1px solid var(--rule);border-radius:10px}
+.guide{border-top:1px solid var(--rule)}
+.acts{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.act{border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.act p,.act ol{margin:0}.act ol{padding-left:1.2em}
+.act button{align-self:flex-start}
+@media(max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.who{grid-template-columns:1fr}#tsw,#tdw{height:240px}}
+</style>
+</head>
+<body>
+<header><div class="band"><div class="wrap">
+<h1>Romeo y Julieta en el plano de fase</h1>
+<p>El amor entre Romeo y Julieta como sistema lineal. Mueve los parámetros, elige una configuración o haz clic en el plano para lanzar una nueva historia de amor.</p>
+</div></div></header>
+
+<main class="band"><div class="wrap">
+<div class="main">
+ <section>
+  <div class="fig" id="phw"><canvas id="ph" aria-label="Plano de fase de R y J"></canvas></div>
+  <div class="leg"><span><i style="color:var(--rom)"></i>Ṙ = 0 (nulclina de Romeo)</span><span><i style="color:var(--jul)"></i>J̇ = 0 (nulclina de Julieta)</span><span><i style="border-top-style:solid;color:var(--ink)"></i>direcciones propias</span></div>
+  <p class="cap">Haz clic en cualquier punto para agregar una condición inicial (R₀, J₀).</p>
+ </section>
+
+ <aside class="stack">
+  <div class="panel">
+   <h3>Configuraciones</h3>
+   <div class="presets" id="presets"></div>
+  </div>
+  <div class="panel">
+   <p class="eq"><span class="r">Ṙ</span> = <b id="ea">a</b>·<span class="r">R</span> + <b id="eb">b</b>·<span class="j">J</span><br><span class="j">J̇</span> = <b id="ec">c</b>·<span class="r">R</span> + <b id="ed">d</b>·<span class="j">J</span></p>
+   <div class="sl"><label for="sa">a</label><input type="range" id="sa" min="-2" max="2" step="0.05"><output id="oa"></output><small>Romeo ante sus propios sentimientos</small></div>
+   <div class="sl"><label for="sb">b</label><input type="range" id="sb" min="-2" max="2" step="0.05"><output id="ob"></output><small>Romeo ante el amor de Julieta</small></div>
+   <div class="sl jr"><label for="sc">c</label><input type="range" id="sc" min="-2" max="2" step="0.05"><output id="oc"></output><small>Julieta ante el amor de Romeo</small></div>
+   <div class="sl jr"><label for="sd">d</label><input type="range" id="sd" min="-2" max="2" step="0.05"><output id="od"></output><small>Julieta ante sus propios sentimientos</small></div>
+  </div>
+  <div class="panel">
+   <div id="type"></div>
+   <p id="interp"></p>
+   <div class="ro" id="ro"></div>
+   <div class="who"><div><span>Estilo de Romeo (a, b)</span><b id="sr"></b></div><div><span>Estilo de Julieta (d, c)</span><b id="sj"></b></div></div>
+  </div>
+  <div class="panel stack">
+   <div class="row">
+    <button id="play" class="pri">Pausar</button>
+    <button id="restart">Reiniciar</button>
+    <button id="clear">Limpiar</button>
+   </div>
+   <div class="sl"><label for="sp">Velocidad</label><input type="range" id="sp" min="0.25" max="4" step="0.25" value="1"><output id="osp">1×</output></div>
+   <div class="row">
+    <label>R₀ <input class="num" id="r0" type="number" step="0.1" value="1"></label>
+    <label>J₀ <input class="num" id="j0" type="number" step="0.1" value="0.5"></label>
+    <button id="add">Agregar</button>
+   </div>
+   <div class="row">
+    <label><input type="checkbox" id="cf" checked> Campo</label>
+    <label><input type="checkbox" id="cn" checked> Nulclinas</label>
+    <label><input type="checkbox" id="ce" checked> Vectores propios</label>
+   </div>
+  </div>
+ </aside>
+</div>
+
+<div class="two">
+ <section>
+  <h2>Series de tiempo</h2>
+  <div class="fig" id="tsw"><canvas id="ts" aria-label="R(t) y J(t)"></canvas></div>
+  <p class="cap" id="tscap"></p>
+ </section>
+ <section>
+  <h2>Plano traza–determinante</h2>
+  <div class="fig" id="tdw"><canvas id="td" aria-label="Plano traza determinante"></canvas></div>
+  <p class="cap">La parábola Δ = τ²/4 separa nodos de espirales; el eje Δ = 0 separa sillas del resto.</p>
+ </section>
+</div>
+</div></main>
+
+<section class="band guide"><div class="wrap">
+<h2>Guía para la sesión de laboratorio</h2>
+<div class="acts" id="acts"></div>
+</div></section>
+
+<div hidden id="pal"><i data-k="ink" style="color:var(--ink)"></i><i data-k="mute" style="color:var(--mute)"></i><i data-k="rule" style="color:var(--rule)"></i><i data-k="bg" style="color:var(--bg)"></i><i data-k="rom" style="color:var(--rom)"></i><i data-k="jul" style="color:var(--jul)"></i><i data-k="t1" style="color:var(--t1)"></i><i data-k="t2" style="color:var(--t2)"></i><i data-k="t3" style="color:var(--t3)"></i><i data-k="t4" style="color:var(--t4)"></i><i data-k="t5" style="color:var(--t5)"></i></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const L=3, DT=0.01, TMAX=60;
+const P={a:0,b:1,c:-1,d:0};
+let trajs=[], sel=-1, playing=true, speed=1, nTr=0;
+const show={field:true,nul:true,eig:true};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(n,k=2)=>(Math.abs(n)<5e-4?0:n).toFixed(k).replace('-','−');
+
+const PRESETS=[
+ {n:'Julieta veleidosa',p:[0,1,-1,0],x:[[1,0],[2,0]]},
+ {n:'Cautelosos, |a| > b',p:[-1,0.5,0.5,-1],x:[[2,1],[-1,2],[1,-2.5]]},
+ {n:'Cautelosos, b > |a|',p:[-0.5,1,1,-0.5],x:[[1,-0.8],[-0.8,1],[-1.2,0.3],[0.5,-1.5]]},
+ {n:'Veleidosa amortiguada',p:[-0.15,1,-1,-0.15],x:[[2.5,0]]},
+ {n:'Entusiastas inestables',p:[0.12,1,-1,0.12],x:[[0.4,0]]},
+ {n:'Entusiasta y ermitaña',p:[0.5,1,-0.8,-0.5],x:[[1,0],[2,0]]},
+ {n:'Dos narcisistas',p:[1,-0.5,-0.5,1],x:[[0.3,0.2],[-0.2,0.3],[0.1,-0.3]]}
+];
+
+function f(x,y){return [P.a*x+P.b*y, P.c*x+P.d*y]}
+function step(tr){
+ const [x,y]=[tr.x,tr.y];
+ const k1=f(x,y),k2=f(x+DT/2*k1[0],y+DT/2*k1[1]),k3=f(x+DT/2*k2[0],y+DT/2*k2[1]),k4=f(x+DT*k3[0],y+DT*k3[1]);
+ tr.x+=DT/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);tr.y+=DT/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);tr.t+=DT;
+ if(tr.x>0&&tr.y>0)tr.q1+=DT;
+ tr.pts.push([tr.t,tr.x,tr.y]);
+ if(Math.hypot(tr.x,tr.y)>5*L||tr.t>=TMAX||!isFinite(tr.x))tr.done=true;
+}
+function mk(x0,y0){return {x0,y0,x:x0,y:y0,t:0,q1:0,pts:[[0,x0,y0]],done:false,col:'t'+(nTr++%5+1)}}
+function add(x0,y0){trajs.push(mk(x0,y0));sel=trajs.length-1}
+function restart(){trajs=trajs.map(t=>Object.assign(mk(t.x0,t.y0),{col:t.col}))}
+
+function analyze(){
+ const {a,b,c,d}=P, tau=a+d, det=a*d-b*c, disc=tau*tau-4*det, e=1e-9;
+ let l1,l2,complex=false,re,im;
+ if(disc<-e){complex=true;re=tau/2;im=Math.sqrt(-disc)/2}else{const s=Math.sqrt(Math.max(disc,0));l1=(tau+s)/2;l2=(tau-s)/2}
+ let type,interp;
+ if(Math.abs(det)<1e-6){type='Caso degenerado';interp='Δ = 0: hay una recta completa de equilibrios. Es un caso límite entre tipos.'}
+ else if(det<0){type='Punto silla';interp='Destino polarizado: según cómo empiecen, terminan en un amor explosivo o en una guerra total. La recta propia estable separa ambos destinos.'}
+ else if(complex){
+  if(Math.abs(tau)<1e-6){type='Centro';interp='Ciclo eterno de amor y desamor: nunca se estabilizan ni explotan. Se aman a la vez solo una fracción del ciclo.'}
+  else if(tau<0){type='Espiral estable';interp='Oscilan entre amor y rechazo, pero cada vez con menos intensidad: terminan en la indiferencia.'}
+  else{type='Espiral inestable';interp='Oscilaciones cada vez más violentas entre amor y odio.'}
+ }else{
+  const star=Math.abs(disc)<1e-6;
+  if(tau<0){type=star?'Nodo estable degenerado':'Nodo estable';interp='Los sentimientos se apagan sin oscilar: indiferencia mutua, desde cualquier inicio.'}
+  else{type=star?'Nodo inestable degenerado':'Nodo inestable';interp='Los sentimientos crecen sin control desde casi cualquier inicio.'}
+ }
+ const ev=[];
+ if(!complex&&Math.abs(det)>=1e-6)for(const l of [l1,l2]){let v;if(Math.abs(b)>e)v=[b,l-a];else if(Math.abs(c)>e)v=[l-d,c];else v=Math.abs(l-a)<e?[1,0]:[0,1];const n=Math.hypot(...v);ev.push({l,v:[v[0]/n,v[1]/n]})}
+ return {tau,det,disc,complex,re,im,l1,l2,type,interp,ev};
+}
+function style(self,resp,fem){
+ const o=fem?'a':'o', z=v=>Math.abs(v)<1e-9;
+ if(z(self)&&z(resp))return 'Impasible';
+ if(z(self))return resp>0?'Responsiv'+o+' pur'+o:'Veleidos'+o;
+ if(z(resp))return self>0?'Se retroalimenta sol'+o:'Se enfría sol'+o;
+ if(self>0)return resp>0?'Entusiasta':'Narcisista';
+ return resp>0?'Cautelos'+o:'Ermitañ'+o;
+}
+
+let A;
+function updateInfo(){
+ A=analyze();
+ for(const k of 'abcd'){$('o'+k).textContent=fmt(P[k]);$('e'+k).textContent=fmt(P[k]);$('s'+k).value=P[k]}
+ $('type').textContent=A.type;$('interp').textContent=A.interp;
+ const lam=A.complex?[fmt(A.re)+' + '+fmt(A.im)+'i',fmt(A.re)+' − '+fmt(A.im)+'i']:[fmt(A.l1),fmt(A.l2)];
+ const cells=[['τ = a + d',fmt(A.tau)],['Δ = ad − bc',fmt(A.det)],['τ² − 4Δ',fmt(A.disc)],['λ₁',lam[0]],['λ₂',lam[1]]];
+ if(A.complex)cells.push(['Período 2π/|Im λ|',fmt(2*Math.PI/A.im)]);
+ $('ro').innerHTML=cells.map(c=>'<div><span>'+c[0]+'</span><b>'+c[1]+'</b></div>').join('');
+ $('sr').textContent=style(P.a,P.b,false);$('sj').textContent=style(P.d,P.c,true);
+}
+
+const pal={};
+function readPal(){for(const i of $('pal').children)pal[i.dataset.k]=getComputedStyle(i).color}
+function prep(cv){const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}const g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);return [g,W,H]}
+function arrow(g,x1,y1,x2,y2,h){const an=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(an-0.45),y2-h*Math.sin(an-0.45));g.moveTo(x2,y2);g.lineTo(x2-h*Math.cos(an+0.45),y2-h*Math.sin(an+0.45));g.stroke()}
+function text(g,s,x,y,col,al='left',bl='alphabetic',font='13px Inter,sans-serif'){g.font=font;g.textAlign=al;g.textBaseline=bl;g.lineWidth=4;g.strokeStyle=pal.bg;g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
+
+let geo;
+function drawPhase(){
+ const [g,W,H]=prep($('ph')), s=Math.min(W,H)/(2*L), cx=W/2, cy=H/2;
+ geo={s,cx,cy};
+ const X=x=>cx+x*s, Y=y=>cy-y*s;
+ g.globalAlpha=.06;g.fillStyle=pal.rom;g.fillRect(cx,0,W-cx,cy);g.fillStyle=pal.mute;g.fillRect(0,cy,cx,H-cy);g.globalAlpha=1;
+ g.strokeStyle=pal.rule;g.lineWidth=1;
+ for(let k=-L;k<=L;k++){g.beginPath();g.moveTo(X(k),0);g.lineTo(X(k),H);g.moveTo(0,Y(k));g.lineTo(W,Y(k));g.stroke()}
+ g.strokeStyle=pal.mute;g.lineWidth=1.2;g.beginPath();g.moveTo(0,cy);g.lineTo(W,cy);g.moveTo(cx,0);g.lineTo(cx,H);g.stroke();
+ const sm=W<420;
+ text(g,sm?'Amor mutuo':'Amor mutuo',W-8,16,pal.mute,'right','top');
+ text(g,sm?'Odio mutuo':'Odio mutuo',8,H-8,pal.mute,'left','bottom');
+ text(g,sm?'J ama, R no':'Julieta ama, Romeo no',8,16,pal.mute,'left','top');
+ text(g,sm?'R ama, J no':'Romeo ama, Julieta no',W-8,H-8,pal.mute,'right','bottom');
+ text(g,'R',W-8,cy-8,pal.rom,'right','bottom','600 15px Inter,sans-serif');
+ text(g,'J',cx+8,8,pal.jul,'left','top','600 15px Inter,sans-serif');
+ if(show.field){
+  const n=sm?11:15, st=2*L/n;let mx=0;
+  const vs=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-L+st*(i+.5),y=-L+st*(j+.5),[u,v]=f(x,y),m=Math.hypot(u,v);vs.push([x,y,u,v,m]);mx=Math.max(mx,m)}
+  g.strokeStyle=pal.mute;g.lineWidth=1.1;
+  for(const [x,y,u,v,m] of vs){if(m<1e-9)continue;const len=st*s*.62*(.35+.65*Math.min(1,m/(mx||1)));const ux=u/m,uy=v/m;g.globalAlpha=.3+.4*Math.min(1,m/(mx||1));arrow(g,X(x)-ux*len/2,Y(y)+uy*len/2,X(x)+ux*len/2,Y(y)-uy*len/2,5)}
+  g.globalAlpha=1;
+ }
+ const line=(v,col,dash,w)=>{const n=Math.hypot(...v);if(n<1e-9)return;const k=3*L/n;g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(X(-v[0]*k),Y(-v[1]*k));g.lineTo(X(v[0]*k),Y(v[1]*k));g.stroke();g.setLineDash([])};
+ if(show.nul){line([-P.b,P.a],pal.rom,[7,6],2);line([-P.d,P.c],pal.jul,[7,6],2)}
+ if(show.eig)for(const e of A.ev){line(e.v,pal.ink,[],1.6);let [vx,vy]=e.v;if(vy<0||(vy===0&&vx<0)){vx=-vx;vy=-vy}const r=L*.86;text(g,'λ = '+fmt(e.l),X(vx*r)+6,Y(vy*r)-6,pal.ink,'left','bottom','600 13px Inter,sans-serif')}
+ trajs.forEach((tr,i)=>{
+  const col=pal[tr.col];g.strokeStyle=col;g.lineWidth=i===sel?2.6:1.8;g.beginPath();
+  tr.pts.forEach((p,k)=>k?g.lineTo(X(p[1]),Y(p[2])):g.moveTo(X(p[1]),Y(p[2])));g.stroke();
+  g.lineWidth=1.5;g.beginPath();g.arc(X(tr.x0),Y(tr.y0),4,0,7);g.stroke();
+  if(Math.abs(tr.x)<=L*1.2&&Math.abs(tr.y)<=L*1.2){g.fillStyle=col;g.globalAlpha=.25;g.beginPath();g.arc(X(tr.x),Y(tr.y),11,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(X(tr.x),Y(tr.y),5.5,0,7);g.fill()}
+ });
+ g.fillStyle=pal.ink;g.beginPath();g.arc(cx,cy,3.5,0,7);g.fill();
+}
+
+function drawTS(){
+ const [g,W,H]=prep($('ts')), m={l:44,r:14,t:14,b:30};
+ const tr=trajs[sel];
+ if(!tr){text(g,'Agrega una trayectoria para ver R(t) y J(t).',W/2,H/2,pal.mute,'center','middle');$('tscap').textContent='';return}
+ const tm=Math.max(10,Math.ceil(tr.t/5)*5);let ym=1;for(const p of tr.pts)ym=Math.max(ym,Math.abs(p[1]),Math.abs(p[2]));ym*=1.1;
+ const X=t=>m.l+t/tm*(W-m.l-m.r), Y=v=>m.t+(1-(v+ym)/(2*ym))*(H-m.t-m.b);
+ g.strokeStyle=pal.rule;g.lineWidth=1;
+ const tstep=tm/(W<520?4:8);
+ for(let t=0;t<=tm+1e-9;t+=tstep){g.beginPath();g.moveTo(X(t),m.t);g.lineTo(X(t),H-m.b);g.stroke();text(g,fmt(t,0),X(t),H-m.b+6,pal.mute,'center','top')}
+ for(const v of [-ym/1.1,0,ym/1.1]){g.beginPath();g.moveTo(m.l,Y(v));g.lineTo(W-m.r,Y(v));g.stroke();text(g,fmt(v,1),m.l-6,Y(v),pal.mute,'right','middle')}
+ g.strokeStyle=pal.mute;g.beginPath();g.moveTo(m.l,Y(0));g.lineTo(W-m.r,Y(0));g.stroke();
+ for(const [k,col] of [[1,pal.rom],[2,pal.jul]]){g.strokeStyle=col;g.lineWidth=2.2;g.beginPath();tr.pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[k])):g.moveTo(X(p[0]),Y(p[k])));g.stroke()}
+ const last=tr.pts[tr.pts.length-1];
+ text(g,'R(t)',Math.min(X(last[0])+6,W-m.r-30),Y(last[1]),pal.rom,'left','middle','600 13px Inter,sans-serif');
+ text(g,'J(t)',Math.min(X(last[0])+6,W-m.r-30),Y(last[2])+(Math.abs(Y(last[1])-Y(last[2]))<14?14:0),pal.jul,'left','middle','600 13px Inter,sans-serif');
+ text(g,'t',W-m.r,H-m.b-6,pal.mute,'right','bottom');
+ const pct=tr.t>0?100*tr.q1/tr.t:0;
+ $('tscap').textContent='Trayectoria desde (R₀, J₀) = ('+fmt(tr.x0,1)+', '+fmt(tr.y0,1)+'). Tiempo transcurrido: '+fmt(tr.t,1)+'. Fracción del tiempo en amor mutuo (R > 0 y J > 0): '+fmt(pct,1)+' %.'+(tr.done&&tr.t<TMAX?' La trayectoria salió del plano visible.':'');
+}
+
+function drawTD(){
+ const [g,W,H]=prep($('td')), m={l:30,r:12,t:12,b:26}, T0=-4.5,T1=4.5,D0=-3,D1=5;
+ const X=t=>m.l+(t-T0)/(T1-T0)*(W-m.l-m.r), Y=d=>m.t+(1-(d-D0)/(D1-D0))*(H-m.t-m.b);
+ g.globalAlpha=.07;g.fillStyle=pal.mute;g.fillRect(m.l,Y(0),W-m.l-m.r,Y(D0)-Y(0));g.globalAlpha=1;
+ g.strokeStyle=pal.mute;g.lineWidth=1.2;g.beginPath();g.moveTo(m.l,Y(0));g.lineTo(W-m.r,Y(0));g.moveTo(X(0),m.t);g.lineTo(X(0),H-m.b);g.stroke();
+ g.strokeStyle=pal.ink;g.lineWidth=1.6;g.beginPath();for(let t=T0;t<=T1;t+=.05){const d=t*t/4;t===T0?g.moveTo(X(t),Y(d)):g.lineTo(X(t),Y(d))}g.stroke();
+ text(g,'τ',W-m.r,Y(0)-6,pal.mute,'right','bottom');text(g,'Δ',X(0)+6,m.t,pal.mute,'left','top');
+ const sm=W<420;
+ text(g,'sillas',X(sm?-2.6:-3),Y(-1.8),pal.mute,'center','middle');
+ text(g,sm?'esp. est.':'espiral estable',X(-1.25),Y(3.9),pal.mute,'center','middle');
+ text(g,sm?'esp. inest.':'espiral inestable',X(1.25),Y(3.9),pal.mute,'center','middle');
+ text(g,sm?'nodo est.':'nodo estable',X(-3.4),Y(1),pal.mute,'center','middle');
+ text(g,sm?'nodo inest.':'nodo inestable',X(3.4),Y(1),pal.mute,'center','middle');
+ text(g,'centros',X(0)+6,Y(2.4),pal.mute,'left','middle');
+ const px=Math.max(T0,Math.min(T1,A.tau)),py=Math.max(D0,Math.min(D1,A.det));
+ g.fillStyle=pal.rom;g.globalAlpha=.25;g.beginPath();g.arc(X(px),Y(py),12,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(X(px),Y(py),6,0,7);g.fill();
+ text(g,'('+fmt(A.tau,1)+', '+fmt(A.det,1)+')',X(px)+(px>2?-14:14),Y(py)-12,pal.rom,px>2?'right':'left','bottom','600 13px Inter,sans-serif');
+}
+
+function frame(){
+ if(playing){const n=reduced?3000:Math.round(4*speed);for(const tr of trajs)for(let k=0;k<n&&!tr.done;k++)step(tr)}
+ readPal();drawPhase();drawTS();drawTD();
+ requestAnimationFrame(frame);
+}
+
+function setP(p){[P.a,P.b,P.c,P.d]=p;updateInfo()}
+function loadPreset(i){const pr=PRESETS[i];setP(pr.p);trajs=[];nTr=0;pr.x.forEach(([x,y])=>add(x,y));sel=0;
+ document.querySelectorAll('#presets button').forEach((b,k)=>b.classList.toggle('on',k===i));if(!playing)togglePlay()}
+
+$('presets').innerHTML=PRESETS.map((p,i)=>'<button data-i="'+i+'">'+p.n+'</button>').join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)loadPreset(+b.dataset.i)});
+for(const k of 'abcd')$('s'+k).addEventListener('input',e=>{P[k]=+e.target.value;updateInfo();restart();document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('on'))});
+function togglePlay(){playing=!playing;$('play').textContent=playing?'Pausar':'Reproducir'}
+$('play').addEventListener('click',togglePlay);
+$('restart').addEventListener('click',()=>{restart();if(!playing)togglePlay()});
+$('clear').addEventListener('click',()=>{trajs=[];sel=-1;nTr=0});
+$('sp').addEventListener('input',e=>{speed=+e.target.value;$('osp').textContent=speed+'×'});
+$('add').addEventListener('click',()=>{const x=+$('r0').value,y=+$('j0').value;if(isFinite(x)&&isFinite(y))add(x,y)});
+$('cf').addEventListener('change',e=>show.field=e.target.checked);
+$('cn').addEventListener('change',e=>show.nul=e.target.checked);
+$('ce').addEventListener('change',e=>show.eig=e.target.checked);
+$('ph').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left-geo.cx)/geo.s,y=-(e.clientY-r.top-geo.cy)/geo.s;add(+x.toFixed(2),+y.toFixed(2));$('r0').value=x.toFixed(2);$('j0').value=y.toFixed(2)});
+
+const ACTS=[
+ {t:'1. Julieta veleidosa',p:0,q:['Escribe la matriz y calcula τ, Δ y los valores propios. ¿Por qué el origen es un centro?','Mide el período en la serie de tiempo y compáralo con 2π/√(−bc).','¿Qué fracción del tiempo se aman simultáneamente? Compara con el valor teórico de 1/4.']},
+ {t:'2. Dos amantes cautelosos',p:1,q:['Con a = d < 0 y b = c > 0, verifica que los valores propios son a + b y a − b, con vectores (1, 1) y (1, −1).','Mueve b hasta que el nodo se convierta en silla. ¿En qué valor ocurre el cambio y por qué?']},
+ {t:'3. El destino polarizado',p:2,q:['Lanza trayectorias justo a ambos lados de la recta R = −J. ¿Qué determina si terminan en amor o en guerra?','Interpreta R₀ + J₀ como el "balance inicial" de la relación.']},
+ {t:'4. Recorrer el plano τ–Δ',p:3,q:['Parte de la veleidosa amortiguada y sube a y d juntos. Observa el punto cruzar τ = 0: espiral estable, centro, espiral inestable.','¿Qué cambio de parámetros cruza la parábola τ² = 4Δ? ¿Qué se ve en la serie de tiempo cuando se deja de oscilar?']},
+ {t:'5. Estilos románticos',p:5,q:['Identifica el estilo de cada personaje según los signos de (a, b) y (d, c).','Construye una pareja entusiasta–cautelosa que termine en la indiferencia y otra que explote. ¿Qué condición sobre τ y Δ las distingue?']},
+ {t:'6. Para discutir',p:6,q:['En un sistema lineal el único equilibrio (si Δ ≠ 0) es el origen. ¿Puede este modelo producir un amor mutuo estable y finito?','¿Qué término no lineal agregarías para que los sentimientos saturen? ¿Qué esperarías ver en el plano de fase?']}
+];
+$('acts').innerHTML=ACTS.map((a,i)=>'<div class="act"><h3>'+a.t+'</h3><ol>'+a.q.map(x=>'<li>'+x+'</li>').join('')+'</ol><button data-p="'+a.p+'">Cargar configuración</button></div>').join('');
+$('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(b){loadPreset(+b.dataset.p);$('phw').scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'})}});
+
+loadPreset(0);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
