@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador: la lancha y la corriente</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fbfaf7;--panel:#fff;--ink:#17222b;--muted:#5f6b73;--line:#e2e6e8;--agua:#e4f0f7;--agua2:#cfe3ef;--orilla:#e9e2cf;--navy:#123247;
+    --c1:#7a7f85;--c2:#d9822b;--c3:#2f8f5b;--c4:#c63d32;--c5:#3a5fd0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+  header{background:var(--navy);color:#fff;padding:20px 24px 16px}
+  h1{font:700 30px/1.1 "Source Serif 4",serif;margin:0 0 6px}
+  header p{margin:0;max-width:900px;color:#d6e4ee}
+  .wrap{max-width:1280px;margin:0 auto;padding:16px 24px}
+  .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:16px}
+  @media(max-width:1000px){.main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  #escena{width:100%;height:auto;display:block;border-radius:8px;touch-action:none;user-select:none}
+  h2{font:700 22px/1.2 "Source Serif 4",serif;margin:0 0 10px}
+  h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px;font-weight:600}
+  .fila{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px}
+  .fila label{display:flex;align-items:center;gap:7px;color:var(--muted)}
+  input[type=range]{width:130px;accent-color:var(--navy)}
+  select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+  button:hover{background:#f1f4f5}
+  button.prim{background:var(--navy);color:#fff;border-color:var(--navy);min-width:92px}
+  .side{display:flex;flex-direction:column;gap:14px}
+  table.t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+  table.t td,table.t th{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+  table.t td:first-child,table.t th:first-child{text-align:left}
+  table.t th{color:var(--muted);font-weight:600;font-size:12.5px}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .est label{display:flex;gap:8px;align-items:center;margin:4px 0}
+  .est small{color:var(--muted)}
+  .datos{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-variant-numeric:tabular-nums}
+  .datos div:nth-child(even){text-align:right;font-weight:600}
+  .ok{color:#2f7d4f;font-weight:700}.no{color:#c63d32;font-weight:700}
+  .hint{color:var(--muted);font-size:13px;line-height:1.45;margin:8px 0 0}
+  .f{font-family:"Source Serif 4",serif;font-size:16px}
+  .acts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+  .act{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
+  .act h4{margin:0;font:700 18px "Source Serif 4",serif}
+  .act ol{margin:0;padding-left:1.2em}.act li{margin:3px 0}
+  .act button{align-self:flex-start}
+  i.v{font-family:"Source Serif 4",serif}
+  .tiempo{font:600 22px Inter,sans-serif;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+  <h1>La lancha y la corriente: ¿cuál es el camino más rápido?</h1>
+  <p>Una lancha sale del punto <i>A</i> y debe llegar al punto <i>P</i> en la otra orilla. Respecto del agua avanza con rapidez <i>s</i> en la dirección de su proa; la corriente la arrastra río abajo. Compare cinco formas de manejar la lancha y descubra cuál llega primero. Arrastre <i>P</i> por la orilla de enfrente.</p>
+</header>
+
+<div class="wrap">
+ <div class="main">
+  <section class="card">
+   <svg id="escena" viewBox="0 0 900 440" aria-label="Río con la corriente y las trayectorias de las lanchas"></svg>
+   <div class="fila">
+    <button id="play" class="prim">▶ Zarpar</button>
+    <label>Tiempo <input id="tsl" type="range" min="0" max="1000" value="0"></label>
+    <span class="tiempo" id="tiempo">t = 0,0 s</span>
+    <label>Velocidad <input id="vel" type="range" min="1" max="10" value="4"></label>
+   </div>
+   <div class="fila">
+    <label>Perfil de la corriente <select id="perfil">
+      <option value="unif">Uniforme: u(y) = V</option>
+      <option value="parab" selected>Parabólico: más rápida al centro</option>
+      <option value="lineal">Lineal: crece hacia la otra orilla</option>
+    </select></label>
+   </div>
+   <div class="fila">
+    <label>Corriente máx. <i class="v">V</i> <input id="V" type="range" min="0" max="5" step="0.05" value="2.4"><span id="V-v">2,40 m/s</span></label>
+    <label>Lancha <i class="v">s</i> <input id="s" type="range" min="0.5" max="4" step="0.05" value="2"><span id="s-v">2,00 m/s</span></label>
+    <label>Ancho <i class="v">w</i> <input id="w" type="range" min="50" max="150" step="1" value="100"><span id="w-v">100 m</span></label>
+    <label>Destino <i class="v">x</i><sub>P</sub> <input id="xP" type="range" min="-150" max="250" step="1" value="0"><span id="xP-v">0 m</span></label>
+   </div>
+   <h3 style="margin-top:16px">Resultados</h3>
+   <table class="t" id="res"></table>
+   <p class="hint" id="notas"></p>
+   <p class="hint">θ se mide desde la dirección de la corriente: río abajo = 0°, directo a la otra orilla = 90°, río arriba = 180°. Las trayectorias se calculan con el método de Runge–Kutta de orden 4 (paso 0,05 s).</p>
+  </section>
+
+  <aside class="side">
+   <div class="card">
+    <h3>Configuraciones</h3>
+    <div class="fila" id="presets" style="margin-top:0"></div>
+   </div>
+   <div class="card est">
+    <h3>Estrategias</h3>
+    <label><input type="checkbox" data-e="0" checked><span class="sw" style="background:var(--c1)"></span><span><b>1. Rumbo fijo θ</b> <small>(usted elige el ángulo)</small></span></label>
+    <div class="fila" style="margin:0 0 4px 26px"><label>θ <input id="th" type="range" min="1" max="179" step="0.1" value="90"><input id="th-n" type="number" min="1" max="179" step="0.1" value="90" style="width:5.2em;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px">°</label></div>
+    <label><input type="checkbox" data-e="1" checked><span class="sw" style="background:var(--c2)"></span><span><b>2. Rumbo fijo calibrado</b> <small>(el ángulo fijo que llega a P)</small></span></label>
+    <label><input type="checkbox" data-e="2" checked><span class="sw" style="background:var(--c3)"></span><span><b>3. Línea recta</b> <small>(corrige la proa para avanzar en línea recta de A a P)</small></span></label>
+    <label><input type="checkbox" data-e="3" checked><span class="sw" style="background:var(--c4)"></span><span><b>4. Apuntar al destino</b> <small>(la proa siempre mira a P)</small></span></label>
+    <label><input type="checkbox" data-e="4" checked><span class="sw" style="background:var(--c5)"></span><span><b>5. Óptima (Zermelo)</b> <small>(s / cos θ + u(y) constante)</small></span></label>
+   </div>
+   <div class="card">
+    <h3>Datos del río</h3>
+    <div class="datos" id="datos"></div>
+   </div>
+  </aside>
+ </div>
+
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const COL = ["#7a7f85", "#d9822b", "#2f8f5b", "#c63d32", "#3a5fd0"];
+  const NOM = ["Rumbo fijo θ", "Rumbo fijo calibrado", "Línea recta", "Apuntar al destino", "Óptima (Zermelo)"];
+  const st = { perfil: "parab", V: 2.4, s: 2, w: 100, xP: 0, th: 90, on: [1, 1, 1, 1, 1], t: 0, play: false };
+  const fmt = (x, d = 1) => Number.isFinite(x) ? (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace(".", ",") : "—";
+  const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
+
+  // ---------------- corriente ----------------
+  const u = y => {
+    const { V, w } = st, yy = Math.min(Math.max(y, 0), w);
+    if (st.perfil === "unif") return V;
+    if (st.perfil === "lineal") return V * yy / w;
+    return 4 * V * yy * (w - yy) / (w * w);
+  };
+  const NQ = 600, DT = 0.05, TMAX = 900;
+  const integra = g => { const h = st.w / NQ; let S = g(0) + g(st.w); for (let i = 1; i < NQ; i++) S += (i % 2 ? 4 : 2) * g(i * h); return S * h / 3; };
+
+  // ---------------- leyes de rumbo por y (estrategias 2 y 5) ----------------
+  // devuelve cos θ en altura y, o NaN si no es válida
+  const leyFija = c0 => y => c0;
+  const leyZermelo = c0 => y => { const den = st.s + (u(0) - u(y)) * c0; if (Math.abs(den) < 1e-12) return NaN; return st.s * c0 / den; };
+  function cruce(ley, fija) {   // Δx y tiempo hasta la otra orilla con la ley de rumbo dada
+    if (fija) {   // rumbo constante: fórmulas exactas
+      const c = ley(0), sn = Math.sqrt(1 - c * c); if (sn < 1e-9) return null;
+      return { dx: st.w * c / sn + integra(u) / (st.s * sn), T: st.w / (st.s * sn) };
+    }
+    // ley variable: se integra en el tiempo (RK4), igual que la simulación
+    const h = 0.05, F = (x, y) => { const c = ley(y); if (!(Math.abs(c) <= 1)) return null; return [st.s * c + u(y), st.s * Math.sqrt(1 - c * c)]; };
+    let x = 0, y = 0, t = 0;
+    while (t < TMAX) {
+      const k1 = F(x, y), k2 = k1 && F(x + h / 2 * k1[0], y + h / 2 * k1[1]), k3 = k2 && F(x + h / 2 * k2[0], y + h / 2 * k2[1]), k4 = k3 && F(x + h * k3[0], y + h * k3[1]);
+      if (!k4) return null;
+      const nx = x + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), ny = y + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      if (ny >= st.w) { const fr = (st.w - y) / (ny - y); return { dx: x + fr * (nx - x), T: t + fr * h }; }
+      x = nx; y = ny; t += h;
+    }
+    return null;
+  }
+  function calibrar(familia) {   // busca c0 tal que Δx = xP, con el menor tiempo
+    const fija = familia === leyFija, N = fija ? 360 : 120, lista = [];
+    const angs = [];
+    for (let j = 14; j >= 1; j--) angs.push(0.03 * 2 ** -j);          // cerca de 0° (río abajo)
+    for (let i = 1; i < N; i++) angs.push(Math.PI * i / N);
+    for (let j = 1; j <= 14; j++) angs.push(Math.PI - 0.03 * 2 ** -j); // cerca de 180° (río arriba, pegado a la orilla)
+    angs.sort((p, q) => p - q);
+    for (const th0 of angs) { const r = cruce(familia(Math.cos(th0)), fija); lista.push(r ? { th0, ...r } : null); }
+    let mejor = null;
+    for (let i = 0; i < lista.length - 1; i++) {
+      const A = lista[i], B = lista[i + 1];
+      if (!A || !B) continue;
+      if ((A.dx - st.xP) * (B.dx - st.xP) > 0) continue;
+      let lo = A.th0, hi = B.th0, flo = A.dx - st.xP;
+      for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2, r = cruce(familia(Math.cos(m)), fija); if (!r) break; if ((r.dx - st.xP) * flo > 0) { lo = m; flo = r.dx - st.xP; } else hi = m; }
+      const th0 = (lo + hi) / 2, r = cruce(familia(Math.cos(th0)), fija);
+      if (r && (!mejor || r.T < mejor.T)) mejor = { th0, ...r };
+    }
+    if (!mejor && !fija) {
+      // El destino queda fuera del abanico de trayectorias: primero se avanza por la orilla de partida
+      // (donde la lancha solo lucha contra u(0)) y luego se cruza con la trayectoria límite.
+      const d = 1e-4, up = cruce(familia(Math.cos(Math.PI - d))), dn = cruce(familia(Math.cos(d)));
+      if (up && st.xP < up.dx && st.s > u(0)) mejor = { th0: Math.PI - d, T: up.T + (up.dx - st.xP) / (st.s - u(0)), dx: st.xP, banco: st.xP - up.dx };
+      else if (dn && st.xP > dn.dx) mejor = { th0: d, T: dn.T + (st.xP - dn.dx) / (st.s + u(0)), dx: st.xP, banco: st.xP - dn.dx };
+    }
+    return mejor;
+  }
+
+  // ---------------- simulación ----------------
+  function simular(e, cal) {
+    const { s, w } = st, P = [st.xP, w];
+    const d = (() => { const v = [P[0], P[1]], n = Math.hypot(...v); return [v[0] / n, v[1] / n]; })();
+    let falla = null, banco = (e === 4 && cal && cal.banco) || 0;
+    const proa = (x, y) => {
+      if (banco) return [Math.sign(banco), 0];
+      if (e === 0) { const a = rad(st.th); return [Math.cos(a), Math.sin(a)]; }
+      if (e === 1 || e === 4) { const c = cal.ley(y); return [c, Math.sqrt(Math.max(1 - c * c, 0))]; }
+      if (e === 2) { const uu = u(y), disc = s * s - uu * uu * d[1] * d[1]; if (disc < 0) { falla = `la corriente (${fmt(uu, 2)} m/s) le gana a la lancha en y = ${fmt(y, 0)} m`; return null; }
+        const g = uu * d[0] + Math.sqrt(disc); if (g <= 0) { falla = "no puede avanzar hacia P"; return null; }
+        return [(g * d[0] - uu) / s, (g * d[1]) / s]; }
+      const v = [P[0] - x, P[1] - y], n = Math.hypot(...v); return n < 1e-9 ? [0, 1] : [v[0] / n, v[1] / n];
+    };
+    const F = (x, y) => { const h = proa(x, y); if (!h) return null; return [s * h[0] + u(y), s * h[1], h]; };
+    if ((e === 1 || e === 4) && !cal) return { pts: [[0, 0, 0, 0, 1]], falla: "P no es alcanzable con esta estrategia", T: NaN, xf: NaN };
+    const pts = [[0, 0, 0, ...proa(0, 0) || [0, 1]]];
+    let x = 0, y = 0, t = 0, llego = false;
+    while (t < TMAX) {
+      if (banco && (banco < 0 ? x <= banco : x >= banco)) banco = 0;
+      const k1 = F(x, y); if (!k1) break;
+      const k2 = F(x + DT / 2 * k1[0], y + DT / 2 * k1[1]), k3 = k2 && F(x + DT / 2 * k2[0], y + DT / 2 * k2[1]), k4 = k3 && F(x + DT * k3[0], y + DT * k3[1]);
+      if (!k4) break;
+      let nx = x + DT / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), ny = y + DT / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      if (ny >= w) { const fr = (w - y) / (ny - y); x = x + fr * (nx - x); t += fr * DT; y = w; pts.push([t, x, y, ...k1[2]]); llego = true; break; }
+      if (ny < -5) { falla = "la corriente la devuelve"; break; }
+      x = nx; y = ny; t += DT; pts.push([t, x, y, ...k1[2]]);
+      if (e === 3 && Math.hypot(x - P[0], y - P[1]) < 0.3) { llego = true; break; }
+    }
+    if (!llego && !falla) falla = "no alcanza la otra orilla";
+    return { pts, falla, T: llego ? t : NaN, xf: llego ? x : NaN };
+  }
+
+  let R = [], CAL = [];
+  function calcular() {
+    const c2 = calibrar(leyFija), c5 = calibrar(leyZermelo);
+    CAL = [null, c2 && { ...c2, ley: leyFija(Math.cos(c2.th0)) }, null, null, c5 && { ...c5, ley: leyZermelo(Math.cos(c5.th0)) }];
+    R = [0, 1, 2, 3, 4].map(e => simular(e, CAL[e]));
+    const tmax = Math.max(10, ...R.map(r => r.pts[r.pts.length - 1][0]));
+    $("tsl").max = Math.ceil(tmax * 10);
+    if (st.t > tmax) st.t = tmax;
+  }
+
+  // ---------------- escena ----------------
+  const svg = $("escena"), NS = "http://www.w3.org/2000/svg";
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const X0 = -160, X1 = 260;
+  let S = 900 / (X1 - X0), OY = 0;
+  const px = (x, y) => [(x - X0) * S, OY - y * S];
+  function escala() { S = Math.min(900 / (X1 - X0), 330 / st.w); OY = 440 - (440 - st.w * S) / 2; }
+  const capa = { fondo: el("g", {}, svg), campo: el("g", {}, svg), tray: el("g", {}, svg), barcos: el("g", {}, svg), top: el("g", {}, svg) };
+
+  function fondo() {
+    const g = capa.fondo; g.innerHTML = "";
+    const [, yb] = px(0, 0), [, yt] = px(0, st.w);
+    el("rect", { x: 0, y: 0, width: 900, height: yt, fill: "#e9e2cf" }, g);
+    el("rect", { x: 0, y: yb, width: 900, height: 440 - yb, fill: "#e9e2cf" }, g);
+    el("rect", { x: 0, y: yt, width: 900, height: yb - yt, fill: "#e4f0f7" }, g);
+    for (let x = -150; x <= 250; x += 50) { const [xx] = px(x, 0); el("line", { x1: xx, y1: yb, x2: xx, y2: yb + 6, stroke: "#8a8270" }, g); el("text", { x: xx, y: yb + 19, "text-anchor": "middle", "font-size": 11, fill: "#6d6656" }, g).textContent = x + " m"; }
+    el("text", { x: 10, y: yb + 34, "font-size": 12, fill: "#6d6656" }, g).textContent = "orilla de partida (y = 0)";
+    el("text", { x: 10, y: yt - 8, "font-size": 12, fill: "#6d6656" }, g).textContent = `orilla de llegada (y = ${st.w} m)`;
+    // campo
+    const c = capa.campo; c.innerHTML = "";
+    const umax = Math.max(st.V, 1e-6);
+    for (let j = 0; j < 7; j++) {
+      const y = st.w * (j + 0.5) / 7, uu = u(y), len = 34 * uu / Math.max(umax, 2);
+      for (let x = -140; x <= 250; x += 45) {
+        if (len < 2) continue; const [a, b] = px(x, y);
+        el("line", { x1: a, y1: b, x2: a + len, y2: b, stroke: "#7fa8c4", "stroke-width": 1.6, "marker-end": "url(#fa)" }, c);
+      }
+    }
+    // perfil de velocidad
+    const [xb] = px(-150, 0), pts = [];
+    for (let i = 0; i <= 40; i++) { const y = st.w * i / 40; const [, yy] = px(0, y); pts.push(`${xb + 30 * u(y) / Math.max(umax, 2)},${yy}`); }
+    el("polyline", { points: `${xb},${yt} ${pts.join(" ")} ${xb},${yb}`, fill: "#7fa8c4", "fill-opacity": .25, stroke: "#5b88a8" }, c);
+    el("text", { x: xb + 4, y: (yt + yb) / 2 + 4, "font-size": 11, fill: "#3f6a87", transform: `rotate(-90 ${xb - 4} ${(yt + yb) / 2})` }, c).textContent = "u(y)";
+  }
+  const defs = el("defs", {}, svg);
+  const mk = (id, col) => { const m = el("marker", { id, viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto" }, defs); el("path", { d: "M0,0 L10,5 L0,10 z", fill: col }, m); };
+  mk("fa", "#7fa8c4"); COL.forEach((c, i) => mk("f" + i, c));
+
+  const gA = el("g", {}, capa.top), gP = el("g", { style: "cursor:grab" }, capa.top);
+  el("circle", { r: 6, fill: "#17222b" }, gA); el("text", { x: -6, y: 22, "font-size": 15, "font-weight": 700 }, gA).textContent = "A";
+  el("circle", { r: 18, fill: "transparent" }, gP); el("circle", { r: 7, fill: "#fff", stroke: "#17222b", "stroke-width": 3 }, gP);
+  el("text", { x: -5, y: -14, "font-size": 15, "font-weight": 700 }, gP).textContent = "P";
+
+  function posEn(r, t) {
+    const p = r.pts; if (t >= p[p.length - 1][0]) return p[p.length - 1];
+    let lo = 0, hi = p.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (p[m][0] <= t) lo = m; else hi = m; }
+    const a = p[lo], b = p[hi], f = (t - a[0]) / (b[0] - a[0] || 1); return a.map((v, i) => v + f * (b[i] - v));
+  }
+  function dibujar() {
+    const [ax, ay] = px(0, 0); gA.setAttribute("transform", `translate(${ax},${ay})`);
+    const [pX, pY] = px(st.xP, st.w); gP.setAttribute("transform", `translate(${pX},${pY})`);
+    capa.tray.innerHTML = ""; capa.barcos.innerHTML = "";
+    R.forEach((r, e) => {
+      if (!st.on[e]) return;
+      el("polyline", { points: r.pts.map(p => px(p[1], p[2]).join(",")).join(" "), fill: "none", stroke: COL[e], "stroke-width": 1.4, "stroke-opacity": .35, "stroke-dasharray": "4 3" }, capa.tray);
+      const hecho = r.pts.filter(p => p[0] <= st.t);
+      if (hecho.length > 1) el("polyline", { points: hecho.map(p => px(p[1], p[2]).join(",")).join(" "), fill: "none", stroke: COL[e], "stroke-width": 2.6 }, capa.tray);
+      const q = posEn(r, st.t), [bx, by] = px(q[1], q[2]), ang = -Math.atan2(q[4], q[3]) * 180 / Math.PI;
+      const g = el("g", { transform: `translate(${bx},${by}) rotate(${ang})` }, capa.barcos);
+      el("path", { d: "M12,0 L-8,-6 L-5,0 L-8,6 Z", fill: COL[e], stroke: "#fff", "stroke-width": 1.2 }, g);
+      // velocidad real (respecto del suelo)
+      const vx = st.s * q[3] + u(q[2]), vy = st.s * q[4], k = 9;
+      if (st.t < r.pts[r.pts.length - 1][0]) el("line", { x1: bx, y1: by, x2: bx + k * vx * S / 2.2, y2: by - k * vy * S / 2.2, stroke: COL[e], "stroke-width": 1.4, "marker-end": `url(#f${e})` }, capa.barcos);
+    });
+    $("tiempo").textContent = "t = " + fmt(st.t) + " s";
+    $("tsl").value = Math.round(st.t * 10);
+  }
+
+  // ---------------- paneles ----------------
+  function paneles() {
+    const Q = integra(u), vm = Q / st.w, umax = Math.max(...Array.from({ length: 101 }, (_, i) => u(st.w * i / 100)));
+    $("res").innerHTML = "<tr><th>Estrategia</th><th>θ inicial</th><th>Llega a x</th><th>¿A P?</th><th>Tiempo</th></tr>" + R.map((r, e) => {
+      if (!st.on[e]) return "";
+      const th0 = deg(Math.atan2(r.pts[0][4], r.pts[0][3]));
+      const aP = Number.isFinite(r.xf) && Math.abs(r.xf - st.xP) < 1;
+      return `<tr><td><span class="sw" style="background:${COL[e]}"></span>${NOM[e]}</td><td>${r.falla && !Number.isFinite(r.T) && (e === 1 || e === 4) ? "—" : fmt(th0, 1) + "°"}</td><td>${Number.isFinite(r.xf) ? fmt(r.xf, 1) + " m" : "—"}</td>
+        <td>${Number.isFinite(r.xf) ? (aP ? '<span class="ok">sí</span>' : '<span class="no">no</span>') : '<span class="no">✕</span>'}</td>
+        <td>${Number.isFinite(r.T) ? fmt(r.T, 2) + " s" : '<span class="no">no llega*</span>'}</td></tr>`;
+    }).join("");
+    $("notas").innerHTML = R.map((r, e) => st.on[e] && !Number.isFinite(r.T) && r.falla ? `* ${NOM[e]}: ${r.falla}.` : "").filter(Boolean).join("<br>");
+    const z = CAL[4];
+    $("datos").innerHTML = `
+      <div>Caudal por metro de profundidad Q = ∫₀ʷ u(y) dy</div><div>${fmt(Q, 1)} m²/s</div>
+      <div>Corriente media ū = Q / w</div><div>${fmt(vm, 3)} m/s</div>
+      <div>Corriente máxima</div><div>${fmt(umax, 3)} m/s</div>
+      <div>Rapidez de la lancha s</div><div>${fmt(st.s, 2)} m/s</div>
+      <div>Cruzar derecho (θ = 90°): w / s</div><div>${fmt(st.w / st.s, 2)} s</div>
+      <div>Deriva cruzando derecho: Q / s</div><div>${fmt(Q / st.s, 1)} m</div>
+      ${z ? `<div>Zermelo: constante K = s / cos θ + u(y)</div><div>${Math.abs(Math.cos(z.th0)) < 1e-6 ? "∞ (θ ≡ 90°)" : fmt(st.s / Math.cos(z.th0) + u(0), 3) + " m/s"}</div>
+      ${z.banco ? `<div>Zermelo: tramo previo por la orilla</div><div>${fmt(Math.abs(z.banco), 1)} m ${z.banco < 0 ? "río arriba" : "río abajo"}</div>` : ""}
+      <div>Zermelo: θ en y = 0, w/2, w</div><div>${[0, st.w / 2, st.w].map(y => fmt(deg(Math.acos(z.ley(y))), 1) + "°").join(" · ")}</div>` : ""}`;
+  }
+  function todo() { escala(); calcular(); fondo(); dibujar(); paneles(); }
+
+  // ---------------- controles ----------------
+  const unidades = { V: " m/s", s: " m/s", w: " m", xP: " m" };
+  ["V", "s", "w", "xP"].forEach(id => $(id).oninput = e => { st[id] = +e.target.value; $(id + "-v").textContent = fmt(st[id], id === "w" || id === "xP" ? 0 : 2) + unidades[id]; detener(); st.t = 0; todo(); });
+  const ponTheta = v => { st.th = Math.min(179, Math.max(1, v)); $("th").value = st.th; $("th-n").value = st.th; detener(); st.t = 0; todo(); };
+  $("th").oninput = e => ponTheta(+e.target.value);
+  $("th-n").onchange = e => { if (Number.isFinite(+e.target.value)) ponTheta(+e.target.value); };
+  $("perfil").onchange = e => { st.perfil = e.target.value; detener(); st.t = 0; todo(); };
+  document.querySelectorAll("[data-e]").forEach(c => c.onchange = () => { st.on[+c.dataset.e] = c.checked ? 1 : 0; dibujar(); paneles(); });
+  $("tsl").oninput = e => { detener(); st.t = +e.target.value / 10; dibujar(); };
+  const btn = $("play"); let ult = 0;
+  function detener() { st.play = false; btn.textContent = "▶ Zarpar"; }
+  function bucle(t) {
+    if (!st.play) return; const dt = Math.min(50, t - (ult || t)) / 1000; ult = t;
+    const tmax = +$("tsl").max / 10; st.t = Math.min(tmax, st.t + dt * 4 * +$("vel").value); dibujar();
+    if (st.t >= tmax) return detener(); requestAnimationFrame(bucle);
+  }
+  btn.onclick = () => { if (st.play) return detener(); if (st.t >= +$("tsl").max / 10) st.t = 0; st.play = true; btn.textContent = "❚❚ Pausa"; ult = 0; requestAnimationFrame(bucle); };
+  // arrastrar P
+  let arr = false;
+  gP.addEventListener("pointerdown", ev => { arr = true; svg.setPointerCapture(ev.pointerId); ev.preventDefault(); detener(); });
+  svg.addEventListener("pointermove", ev => {
+    if (!arr) return; const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    st.xP = Math.round(Math.max(-150, Math.min(250, q.x / S + X0))); $("xP").value = st.xP; $("xP-v").textContent = st.xP + " m"; st.t = 0; todo();
+  });
+  svg.addEventListener("pointerup", () => arr = false);
+  document.addEventListener("keydown", e => { if (e.target.tagName !== "INPUT" && e.target.tagName !== "SELECT" && e.code === "Space") { e.preventDefault(); btn.click(); } });
+
+  function cargar(c) {
+    Object.assign(st, c, { t: 0 }); detener();
+    $("perfil").value = st.perfil; ["V", "s", "w", "xP"].forEach(id => { $(id).value = st[id]; $(id + "-v").textContent = fmt(st[id], id === "w" || id === "xP" ? 0 : 2) + unidades[id]; });
+    $("th").value = st.th; $("th-n").value = st.th;
+    if (c.on) document.querySelectorAll("[data-e]").forEach(cb => cb.checked = !!st.on[+cb.dataset.e]);
+    todo();
+  }
+
+  // ---------------- configuraciones ----------------
+  const PRE = [
+    ["Río tranquilo", { perfil: "unif", V: 1.5, s: 2, w: 100, xP: 0, th: 90 }],
+    ["Corriente central suave", { perfil: "parab", V: 1.8, s: 2, w: 100, xP: 0, th: 90 }],
+    ["Corriente central", { perfil: "parab", V: 2.4, s: 2, w: 100, xP: 0, th: 90 }],
+    ["Río asimétrico", { perfil: "lineal", V: 3, s: 2, w: 100, xP: 0, th: 90 }],
+    ["Crecida", { perfil: "parab", V: 4, s: 2, w: 100, xP: 0, th: 90 }],
+    ["Destino río abajo", { perfil: "parab", V: 2.4, s: 2, w: 100, xP: 60, th: 90 }]
+  ];
+  $("presets").innerHTML = PRE.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join("");
+  $("presets").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#presets button").forEach(x => x.style.cssText = x === b ? "background:#123247;color:#fff;border-color:#123247" : "");
+    cargar(PRE[+b.dataset.i][1]);
+  });
+
+  todo();
+})();
+</script>
+</body>
+</html>
